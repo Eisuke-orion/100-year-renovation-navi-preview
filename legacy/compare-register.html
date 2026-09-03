@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>修正確認ページ｜今回の修正版</title>
+  <style>
+    :root { --ink:#26322d; --muted:#66736d; --line:#dbe3df; --green:#267452; --pale:#f2f8f5; --pass:#176d4a; --pending:#9a6400; --check:#9f4f14; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#f7f8f6; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; line-height:1.7; }
+    a { color:#1c5a3f; }
+    .shell { width:min(1120px,calc(100% - 32px)); margin:0 auto; padding:28px 0 72px; }
+    .back { display:inline-block; margin-bottom:18px; font-weight:700; }
+    .hero,.panel,details.record { background:#fff; border:1px solid var(--line); border-radius:16px; }
+    .hero { padding:clamp(24px,5vw,42px); box-shadow:0 8px 30px rgb(30 60 45 / 7%); }
+    .eyebrow { margin:0 0 8px; color:var(--green); font-size:13px; font-weight:800; letter-spacing:.1em; }
+    h1 { margin:0 0 12px; font-size:clamp(26px,5vw,40px); line-height:1.35; }
+    h2 { margin:0 0 10px; font-size:20px; }
+    .hero p,.muted { color:var(--muted); }
+    .notice { margin-top:16px; padding:12px 14px; border-radius:10px; background:var(--pale); font-size:14px; }
+    .compare-link { display:inline-flex; margin-top:16px; padding:10px 16px; border-radius:999px; color:#fff; background:var(--green); font-weight:800; text-decoration:none; }
+    .panel { margin-top:20px; padding:20px; }
+    .stats { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 0; }
+    .stat { padding:7px 10px; border-radius:999px; background:#edf4f0; font-size:13px; font-weight:800; }
+    .stat.pending { background:#fff6df; color:var(--pending); }
+    .filters { display:grid; grid-template-columns:1fr 180px; gap:12px; margin-top:20px; }
+    input,select { width:100%; padding:12px 13px; border:1px solid #bdccc4; border-radius:10px; font:inherit; background:#fff; }
+    .records { display:grid; gap:12px; margin-top:18px; }
+    details.record { overflow:hidden; }
+    details.record[open] { border-color:#a8cbbb; }
+    summary { cursor:pointer; list-style:none; }
+    summary::-webkit-details-marker { display:none; }
+    .record-summary { display:grid; grid-template-columns:116px minmax(0,1fr) auto; gap:12px; align-items:center; padding:15px 16px; }
+    .id { color:var(--green); font-weight:900; letter-spacing:.03em; }
+    .target { font-weight:800; }
+    .badge { display:inline-block; padding:4px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; }
+    .pass { color:var(--pass); background:#e8f5ed; }
+    .pending { color:var(--pending); background:#fff6df; }
+    .check { color:var(--check); background:#fff0e6; }
+    .record-body { border-top:1px solid var(--line); padding:17px 18px 20px; }
+    .fields { display:grid; grid-template-columns:150px minmax(0,1fr); gap:11px 18px; margin:0; font-size:14px; }
+    dt { color:#345244; font-weight:800; }
+    dd { margin:0; overflow-wrap:anywhere; }
+    .source-note { margin-top:14px; padding:10px 12px; border-radius:8px; background:#f8faf8; color:var(--muted); font-size:13px; }
+    .empty { margin:22px 0 0; padding:18px; color:var(--muted); text-align:center; background:#fff; border:1px dashed var(--line); border-radius:12px; }
+    @media (max-width:680px) { .shell { width:min(100% - 22px,1120px); padding-top:14px; } .filters { grid-template-columns:1fr; } .record-summary { grid-template-columns:1fr auto; } .target { grid-column:1 / -1; grid-row:2; } .fields { grid-template-columns:1fr; gap:4px; } dd { margin-bottom:10px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <a class="back" href="index.html">← 連載トップへ戻る</a>
+    <section class="hero">
+      <p class="eyebrow">ちょっと深い住まいの話｜修正確認</p>
+      <h1>今回の修正版：修正指示ごとの確認一覧</h1>
+      <p>この台帳は、事務局・理事長からいただいたご指摘を、対象・指摘原文・意図の解釈・対応方針・修正前後・公開Bでの確認根拠まで一件ずつ追跡するために作成しています。</p>
+      <p class="notice">現在、事務局の原本PDFと公開Bを最初から直接突き合わせて再検収しています。原本と一致した項目だけを確認済みとし、不一致や台帳漏れが一件でもある間は提出完了とは扱いません。</p>
+      <a class="compare-link" href="compare.html">前回納品分A・今回修正版Bの横並び比較へ戻る</a>
+      <div id="stats" class="stats" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="register-heading">
+      <h2 id="register-heading">修正指示台帳</h2>
+      <p class="muted">正本PDFの親注釈（FreeText）65件を、1注釈＝1行で記録しています。会話で追加・上書きされた指示は補足行として分離しています。PDFページと注釈座標、対象原文、公開Bの確認根拠を各行で確認できます。</p>
+      <div class="filters">
+        <label><span class="muted">検索</span><input id="search" type="search" placeholder="ID、回、箇所、文言で絞り込み"></label>
+        <label><span class="muted">状態</span><select id="status-filter"><option value="all">すべて</option><option value="pass">公開B HTML確認済み</option><option value="check">要確認</option><option value="pending">保留</option></select></label>
+      </div>
+      <div id="records" class="records"></div>
+      <p id="empty" class="empty" hidden>該当する指示がありません。</p>
+    </section>
+  </main>
+
+  <script>
+    const REGISTER_URL = "compare-register.json?rev=20260827-pdf65";
+
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"})[char]);
+    const stateFor = (record) => {
+      if (record.audit_status === "verified_public_html") return { key:"pass", label:"公開B HTML確認済み" };
+      if (String(record.audit_status || "").startsWith("pending")) return { key:"pending", label:"保留（未実装・再確認待ち）" };
+      return { key:"check", label:"要確認" };
+    };
+    const beforeFor = (record) => record.target_original || record.legacy_claim || "正本に修正前の確定文なし（推測で補完しない）";
+    const registerToView = (record) => {
+      const state = stateFor(record);
+      return {
+        id: record.id,
+        target: record.target,
+        request: record.source_a_user_instruction || record.source_b_jarvis_instruction,
+        before: beforeFor(record),
+        after: record.expected_after,
+        evidence: record.public_b_evidence || "公開B確認根拠は未記録",
+        url: record.public_b_url,
+        status: state.key,
+        statusLabel: state.label,
+        pdf: record.pdf_page ? `p.${record.pdf_page} / Rect [${(record.pdf_rect || []).join(", ")}]` : "会話確定の補足指示",
+        instructionB: record.source_b_jarvis_instruction || "未記録",
+        note: [record.scope_note, record.discrepancy].filter(Boolean).join(" ／ ")
+      };
+    };
+    const renderRecord = (record) => `
+      <details class="record" data-status="${record.status}">
+        <summary class="record-summary">
+          <span class="id">${escapeHtml(record.id)}</span>
+          <span class="target">${escapeHtml(record.target)}</span>
+          <span class="badge ${record.status}">${escapeHtml(record.statusLabel)}</span>
+        </summary>
+        <div class="record-body">
+          <dl class="fields">
+            <dt>PDF原本位置</dt><dd>${escapeHtml(record.pdf)}</dd>
+            <dt>対象原文・対象箇所</dt><dd>${escapeHtml(record.before)}</dd>
+            <dt>A：確定指示</dt><dd>${escapeHtml(record.request)}</dd>
+            <dt>B：作業指示</dt><dd>${escapeHtml(record.instructionB)}</dd>
+            <dt>修正後</dt><dd>${escapeHtml(record.after)}</dd>
+            <dt>公開Bの確認証拠</dt><dd>${escapeHtml(record.evidence)}${record.url ? ` <a href="${escapeHtml(record.url)}" target="_blank" rel="noopener">公開Bを開く</a>` : ""}</dd>
+            <dt>状態</dt><dd>${escapeHtml(record.statusLabel)}</dd>
+          </dl>
+          ${record.note ? `<p class="source-note">補足：${escapeHtml(record.note)}</p>` : ""}
+        </div>
+      </details>`;
+    const showStats = (records) => {
+      const pass = records.filter(x => x.status === "pass").length;
+      const check = records.filter(x => x.status === "check").length;
+      const pending = records.filter(x => x.status === "pending").length;
+      document.querySelector("#stats").innerHTML = `<span class="stat">全${records.length}項目</span><span class="stat">公開B HTML確認済み ${pass}件</span><span class="stat pending">要確認 ${check}件</span><span class="stat pending">保留 ${pending}件</span>`;
+    };
+    const start = async () => {
+      const container = document.querySelector("#records");
+      try {
+        const response = await fetch(REGISTER_URL, { cache:"no-store" });
+        if (!response.ok) throw new Error(`台帳の読み込みに失敗しました（${response.status}）`);
+        const data = await response.json();
+        const records = [...(data.records || []), ...(data.supplemental_records || [])].map(registerToView);
+        showStats(records);
+        const requestedQuery = new URLSearchParams(location.search).get("query");
+        if (requestedQuery) document.querySelector("#search").value = requestedQuery;
+        const draw = () => {
+          const term = document.querySelector("#search").value.trim().toLowerCase();
+          const filter = document.querySelector("#status-filter").value;
+          const visible = records.filter(record => {
+            const text = [record.id, record.target, record.request, record.before, record.after, record.evidence, record.statusLabel].join(" ").toLowerCase();
+            return (!term || text.includes(term)) && (filter === "all" || record.status === filter);
+          });
+          container.innerHTML = visible.map(renderRecord).join("");
+          document.querySelector("#empty").hidden = visible.length !== 0;
+        };
+        document.querySelector("#search").addEventListener("input", draw);
+        document.querySelector("#status-filter").addEventListener("change", draw);
+        draw();
+      } catch (error) {
+        container.innerHTML = `<p class="empty">${escapeHtml(error.message)}。ページを再読み込みしてください。</p>`;
+      }
+    };
+    start();
+  </script>
+</body>
+</html>
